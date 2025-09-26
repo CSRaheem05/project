@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📜 سجل الأخبار • تحقّق</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --fg: #1e293b;
+            --muted: #64748b;
+            --ok: #16a34a;
+            --warn: #f59e0b;
+            --err: #ef4444;
+            --brand1: #2563eb;
+            --brand2: #06b6d4;
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            --radius: 16px;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Cairo", sans-serif;
+            background: linear-gradient(145deg, #f9fbff, #eef5ff);
+            color: var(--fg);
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            color: var(--brand1);
+        }
+
+        /* أدوات */
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        input,
+        select {
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: var(--radius);
+            font-size: 14px;
+            background: #fff;
+        }
+
+        button {
+            padding: 10px 16px;
+            border-radius: var(--radius);
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            color: #fff;
+            background: linear-gradient(135deg, var(--brand1), var(--brand2));
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #f87171);
+        }
+
+        /* التخطيط */
+        .layout {
+            display: grid;
+            gap: 20px;
+            grid-template-columns: 1fr 1fr;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        @media(max-width: 1000px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: #fff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+        }
+
+        .card h2 {
+            margin: 0 0 15px;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--fg);
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* السجل كبطاقات */
+        .record {
+            background: #f9fafb;
+            border-radius: var(--radius);
+            padding: 14px;
+            margin-bottom: 14px;
+            box-shadow: inset 0 0 6px rgba(0, 0, 0, .04);
+            transition: background .2s;
+        }
+
+        .record:hover {
+            background: #f1f5f9;
+        }
+
+        .record .top {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .record .badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .b-ok {
+            background: #dcfce7;
+            color: var(--ok);
+        }
+
+        .b-warn {
+            background: #fef3c7;
+            color: var(--warn);
+        }
+
+        .b-err {
+            background: #fee2e2;
+            color: var(--err);
+        }
+
+        .record .text {
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .record .explain {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .conf {
+            background: #e5e7eb;
+            border-radius: 8px;
+            height: 8px;
+            width: 120px;
+            overflow: hidden;
+        }
+
+        .conf i {
+            display: block;
+            height: 100%;
+            background: linear-gradient(90deg, var(--brand1), var(--brand2));
+            width: 0%;
+        }
+
+        /* الرسم */
+        .chart-container {
+            width: 100%;
+            max-width: 500px;
+            margin: auto;
+            position: relative;
+        }
+
+        .chart-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--brand1);
+        }
+    </style>
+</head>
+
+<body>
+    <h1>📜 سجل الأخبار</h1>
+
+    <!-- أدوات -->
+    <div class="controls">
+        <input type="text" id="searchInput" placeholder="ابحث في النص...">
+        <select id="filterSelect">
+            <option value="">الكل</option>
+            <option value="✔️ صحيح">✔️ صحيح</option>
+            <option value="⚠️ مشكوك فيه">⚠️ مشكوك فيه</option>
+            <option value="❌ كاذب">❌ كاذب</option>
+        </select>
+        <button class="btn-danger" id="clearBtn">🗑️ مسح السجل</button>
+        <button id="backBtn">⬅️ رجوع</button>
+    </div>
+
+    <!-- التخطيط -->
+    <div class="layout">
+        <div class="card">
+            <h2>📑 السجل</h2>
+            <div id="historyList"></div>
+        </div>
+        <div class="card">
+            <h2>📊 الإحصائيات</h2>
+            <div class="chart-container">
+                <canvas id="historyChart"></canvas>
+                <div class="chart-center" id="chartTotal">0</div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { auth } from "./firebase.js";
+        let allData = [];
+        let chartRef = null;
+
+        async function loadHistory(userId) {
+            const res = await fetch(`/api/history/${userId}`);
+            const data = await res.json();
+            allData = data;
+            render(allData);
+        }
+
+        function labelBadge(label) {
+            if (label.includes("صحيح")) return '<span class="badge b-ok">✔️ صحيح</span>';
+            if (label.includes("كاذب")) return '<span class="badge b-err">❌ كاذب</span>';
+            return '<span class="badge b-warn">⚠️ مشكوك فيه</span>';
+        }
+
+        function confBar(pct) {
+            return `
+        <div class="conf"><i style="width:${pct}%;"></i></div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">${pct}%</div>
+      `;
+        }
+
+        function renderList(data) {
+            const container = document.getElementById("historyList");
+            container.innerHTML = "";
+            if (!data.length) {
+                container.innerHTML = `<p style="text-align:center;color:var(--muted)">لا يوجد سجلات</p>`;
+                return;
+            }
+            data.forEach(item => {
+                const ts = item.ts ? new Date(item.ts._seconds * 1000).toLocaleString() : "";
+                const div = document.createElement("div");
+                div.className = "record";
+                div.innerHTML = `
+          <div class="top"><span>${ts}</span>${labelBadge(item.label)}</div>
+          <div class="text">${item.text}</div>
+          <div class="explain">${item.explanation || ""}</div>
+          ${confBar(item.confidence_pct)}
+        `;
+                container.appendChild(div);
+            });
+        }
+function renderChart(data) {
+  const counts = { "✔️ صحيح": 0, "⚠️ مشكوك فيه": 0, "❌ كاذب": 0 };
+  data.forEach(item => {
+    if (item.label.includes("صحيح")) counts["✔️ صحيح"]++;
+    else if (item.label.includes("كاذب")) counts["❌ كاذب"]++;
+    else counts["⚠️ مشكوك فيه"]++;
+  });
+
+  const total = Object.values(counts).reduce((a,b)=>a+b,0);
+  document.getElementById("chartTotal").innerText = total;
+
+  const ctx = document.getElementById("historyChart").getContext("2d");
+
+  // إنشاء تدرجات لونية
+  const gradientOk = ctx.createLinearGradient(0,0,0,300);
+  gradientOk.addColorStop(0,"#34d399");
+  gradientOk.addColorStop(1,"#059669");
+
+  const gradientWarn = ctx.createLinearGradient(0,0,0,300);
+  gradientWarn.addColorStop(0,"#fcd34d");
+  gradientWarn.addColorStop(1,"#f59e0b");
+
+  const gradientErr = ctx.createLinearGradient(0,0,0,300);
+  gradientErr.addColorStop(0,"#f87171");
+  gradientErr.addColorStop(1,"#dc2626");
+
+  if (chartRef) chartRef.destroy();
+  chartRef = new Chart(ctx, {
+    type: "doughnut",
+    data: {
+      labels: Object.keys(counts),
+      datasets: [{
+        data: Object.values(counts),
+        backgroundColor: [gradientOk, gradientWarn, gradientErr],
+        borderWidth: 2,
+        borderColor: "#fff",
+        hoverOffset: 14
+      }]
+    },
+    options: {
+      plugins: {
+        legend: { position: "bottom", labels:{ font:{family:"Cairo"} } },
+        tooltip: {
+          callbacks: {
+            label: (tooltipItem) => {
+              const val = tooltipItem.raw;
+              const pct = ((val/total)*100).toFixed(1);
+              return `${tooltipItem.label}: ${val} (${pct}%)`;
+            }
+          }
+        }
+      },
+      cutout: "65%",
+      animation: {
+        animateScale: true,
+        animateRotate: true
+      }
+    }
+  });
+}
+
+        function applyFilters() {
+            const searchVal = document.getElementById("searchInput").value.toLowerCase();
+            const filterVal = document.getElementById("filterSelect").value;
+            const filtered = allData.filter(item => {
+                const labelText = item.label.includes("صحيح") ? "✔️ صحيح"
+                    : item.label.includes("كاذب") ? "❌ كاذب"
+                        : "⚠️ مشكوك فيه";
+                const matchesSearch = !searchVal || (item.text && item.text.toLowerCase().includes(searchVal));
+                const matchesFilter = !filterVal || labelText === filterVal;
+                return matchesSearch && matchesFilter;
+            });
+            renderList(filtered);
+            renderChart(filtered);
+        }
+
+        async function clearHistory(userId) {
+            if (!confirm("هل تريد مسح السجل بالكامل؟")) return;
+            const res = await fetch(`/api/history/${userId}`, { method: "DELETE" });
+            const result = await res.json();
+            if (result.ok) {
+                alert("✅ تم مسح السجل");
+                allData = [];
+                render(allData);
+            }
+        }
+
+        function render(data) {
+            renderList(data);
+            renderChart(data);
+        }
+
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                loadHistory(user.uid);
+                document.getElementById("searchInput").addEventListener("input", applyFilters);
+                document.getElementById("filterSelect").addEventListener("change", applyFilters);
+                document.getElementById("clearBtn").addEventListener("click", () => clearHistory(user.uid));
+                document.getElementById("backBtn").addEventListener("click", () => window.location.href = "/index");
+            } else {
+                alert("يرجى تسجيل الدخول أولاً");
+                window.location.href = "/login";
+            }
+        });
+    </script>
+</body>
+
+</html>

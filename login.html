@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>تسجيل الدخول • تحقّق</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* 🎨 كل تنسيقاتك نفسها */
+    * {margin:0;padding:0;box-sizing:border-box;font-family:"Cairo",sans-serif;}
+    html,body {height:100%;overflow:hidden;}
+    body {
+      display:flex;align-items:center;justify-content:center;color:#222;position:relative;
+      background:radial-gradient(circle at 20% 30%,#d7e3ff,transparent 40%),
+                 radial-gradient(circle at 80% 20%,#f8e6ff,transparent 40%),
+                 radial-gradient(circle at 30% 80%,#e0faff,transparent 40%),
+                 radial-gradient(circle at 70% 70%,#ffe6f9,transparent 40%);
+      background-size:200% 200%;animation:auroraMove 25s ease infinite;
+    }
+    @keyframes auroraMove {0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+    .card {
+      width:min(420px,92vw);padding:40px 30px;border-radius:26px;
+      background:rgba(255,255,255,0.9);backdrop-filter:blur(25px) saturate(180%);
+      border:1px solid rgba(0,0,0,0.08);box-shadow:0 0 35px 8px rgba(0,157,255,.25);
+      text-align:center;z-index:1;animation:fadeIn .9s ease-out;
+    }
+    @keyframes fadeIn {from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    h1 {
+      font-size:28px;font-weight:900;margin-bottom:28px;
+      background:linear-gradient(90deg,#009dff,#7c5cff);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+      text-shadow:0 3px 15px #009dff33;
+    }
+    .group {position:relative;margin-bottom:22px;}
+    .group input {
+      width:100%;padding:16px 52px 16px 20px;border:none;border-radius:16px;
+      background:linear-gradient(145deg,#f9fbff,#e6ecf9);
+      box-shadow:inset 2px 2px 5px rgba(0,0,0,.08),inset -2px -2px 5px rgba(255,255,255,.7);
+      color:#222;font-size:15px;outline:none;transition:.3s;
+    }
+    .group input::placeholder{color:#777}
+    .group input:focus {
+      background:#fff;box-shadow:0 0 12px rgba(0,157,255,.4);
+      border:1px solid #009dff44;
+    }
+    .icon {position:absolute;right:18px;top:50%;transform:translateY(-50%);opacity:.6;font-size:18px;transition:.3s;}
+    .group input:focus+.icon {opacity:.9;filter:drop-shadow(0 0 6px #009dff);}
+    .extra {display:flex;justify-content:space-between;align-items:center;font-size:13px;margin:10px 0 20px;color:#555;}
+    .extra a{color:#009dff;text-decoration:none;}
+    .extra a:hover{text-decoration:underline;}
+    button {
+      width:100%;padding:15px;border:none;border-radius:50px;font-size:16px;font-weight:700;
+      cursor:pointer;background:linear-gradient(90deg,#009dff,#7c5cff);color:#fff;
+      position:relative;overflow:hidden;box-shadow:0 0 20px #009dff44,0 0 40px #7c5cff33;transition:.25s;
+    }
+    button:hover {transform:translateY(-2px) scale(1.02);}
+    button::after {
+      content:"";position:absolute;inset:0;
+      background:linear-gradient(120deg,transparent,rgba(255,255,255,.6),transparent);
+      transform:translateX(-100%);
+    }
+    button:hover::after {animation:shine 1.2s forwards;}
+    @keyframes shine {to{transform:translateX(100%)}}
+    #msg {margin-top:14px;font-weight:600;min-height:22px;color:#ff3355}
+    .register {margin-top:18px;font-size:14px;color:#444;}
+    .register a{color:#009dff;text-decoration:none;}
+  </style>
+</head>
+
+<body>
+  <section class="card">
+    <h1>تسجيل الدخول</h1>
+    <div class="group">
+      <input id="email" type="email" placeholder="البريد الإلكتروني">
+      <span class="icon">📧</span>
+    </div>
+    <div class="group">
+      <input id="password" type="password" placeholder="كلمة المرور">
+      <span class="icon">🔒</span>
+    </div>
+    <div class="extra">
+      <label><input type="checkbox" id="rememberMe"> تذكرني</label>
+      <a href="#">نسيت كلمة المرور؟</a>
+    </div>
+    <button id="loginBtn">دخول</button>
+    <div id="msg"></div>
+    <p class="register">ليس لديك حساب؟ <a href="#">إنشاء حساب</a></p>
+  </section>
+
+  <!-- Firebase إعداد -->
+  <script type="module" src="./firebase.js"></script>
+
+  <!-- تسجيل الدخول الحقيقي -->
+  <script type="module">
+    import { auth } from "./firebase.js";
+    import {
+      signInWithEmailAndPassword,
+      setPersistence,
+      browserLocalPersistence,
+      browserSessionPersistence,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+    const emailInput = document.getElementById("email");
+    const passInput  = document.getElementById("password");
+    const loginBtn   = document.getElementById("loginBtn");
+    const msg        = document.getElementById("msg");
+    const rememberCb = document.getElementById("rememberMe");
+
+    function setLoginMessage(text, type = "") {
+      msg.textContent = text || "";
+      msg.style.color =
+        type === "success" ? "#22d18c" :
+        type === "warn"    ? "#f6c350" :
+                             "#ff3355";
+    }
+
+    async function doLogin() {
+      const email = emailInput.value.trim();
+      const password = passInput.value.trim();
+      if (!email || !password) {
+        setLoginMessage("⚠️ الرجاء إدخال البريد الإلكتروني وكلمة المرور","warn");
+        return;
+      }
+      try {
+        await setPersistence(
+          auth,
+          rememberCb.checked ? browserLocalPersistence : browserSessionPersistence
+        );
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        const token = await cred.user.getIdToken();
+        localStorage.setItem("authToken", token);
+        setLoginMessage("✅ تم تسجيل الدخول بنجاح","success");
+        setTimeout(()=>{ window.location.href = "/index"; },600);
+      } catch (error) {
+        console.error("LOGIN_ERR:", error);
+        const map = {
+          "auth/user-not-found": "❌ المستخدم غير موجود",
+          "auth/wrong-password": "❌ كلمة المرور غير صحيحة",
+          "auth/invalid-email":  "❌ البريد الإلكتروني غير صالح",
+          "auth/too-many-requests": "⚠️ تم تجاوز عدد المحاولات، حاول لاحقًا",
+          "auth/network-request-failed": "⚠️ مشكلة اتصال بالشبكة"
+        };
+        setLoginMessage(map[error.code] || ("⚠️ خطأ: " + error.message));
+      }
+    }
+
+    // إذا كان المستخدم مسجّل من قبل
+    onAuthStateChanged(auth,(user)=>{
+      if(user){
+        if(location.pathname.endsWith("/login")||location.pathname.endsWith("/login.html")){
+          window.location.href="/index";
+        }
+      }
+    });
+
+    loginBtn.addEventListener("click", doLogin);
+    document.addEventListener("keydown",(e)=>{ if(e.key==="Enter") doLogin(); });
+  </script>
+</body>
+</html>

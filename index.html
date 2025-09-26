@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>تحقّق • تصنيف الأخبار</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* 🎨 ألوان رئيسية */
+    :root {
+      --bg1: #0a0e24;
+      --bg2: #06091a;
+      --fg: #f0f4ff;
+      --muted: #9db1ff;
+      --brand1: #7c5cff;
+      --brand2: #00e0ff;
+      --brand3: #38f5c0;
+      --ok: #22d18c;
+      --warn: #f6c350;
+      --err: #ff5d7d;
+      --glass: #0f153dcc;
+      --shadow: 0 20px 60px rgba(0, 0, 0, .55);
+    }
+
+    /* سِمة الفاتح */
+    [data-theme="light"] {
+      --bg1: #e9edff;
+      --bg2: #f7f9ff;
+      --fg: #0a0f2b;
+      --muted: #44508b;
+      --glass: #ffffffee;
+      --shadow: 0 10px 30px rgba(28, 36, 94, .18);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Cairo", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(1200px 800px at 80% -10%, #3d2cff22, transparent 70%),
+        radial-gradient(900px 600px at -20% 110%, #00d4ff1f, transparent 70%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      color: var(--fg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 30px 16px;
+      transition: background .3s, color .3s;
+    }
+
+    /* ✨ خلفية النجوم (داكن وفاتح) */
+    .stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      opacity: .55;
+      pointer-events: none;
+      background:
+        radial-gradient(2px 2px at 20% 30%, #ffffffcc 40%, transparent 41%) repeat,
+        radial-gradient(1.6px 1.6px at 70% 60%, #ffffff88 40%, transparent 41%) repeat,
+        radial-gradient(1.3px 1.3px at 40% 80%, #ffffff66 40%, transparent 41%) repeat;
+      background-size: 200px 200px, 260px 260px, 300px 300px;
+      animation: twinkle 8s linear infinite;
+    }
+
+    [data-theme="light"] .stars {
+      opacity: .35;
+      background:
+        radial-gradient(2px 2px at 25% 35%, #5e6bd4aa 40%, transparent 41%) repeat,
+        radial-gradient(1.7px 1.7px at 65% 60%, #6f7de0aa 40%, transparent 41%) repeat,
+        radial-gradient(1.3px 1.3px at 45% 80%, #8794ff88 40%, transparent 41%) repeat;
+      background-size: 210px 210px, 270px 270px, 320px 320px;
+    }
+
+    @keyframes twinkle {
+      from {
+        background-position: 0 0, 0 0, 0 0
+      }
+
+      to {
+        background-position: 200px 400px, -260px 260px, 300px -300px
+      }
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 26px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .logo {
+      width: 80px;
+      height: 80px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--brand1), var(--brand2));
+      display: grid;
+      place-items: center;
+      font-size: 40px;
+      font-weight: 900;
+      color: white;
+      box-shadow: 0 0 40px #7c5cff66;
+      margin: 0 auto 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 40px;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--brand2), var(--brand1));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .top-actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .theme-toggle label {
+      display: flex;
+      gap: 8px;
+      align-items: center
+    }
+
+    /* زر Ghost */
+    .ghost-btn {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 16px;
+      border: 1px solid #2a3164;
+      color: #cdd6ff;
+      background: rgba(13, 19, 56, .75);
+      cursor: pointer;
+      font-weight: 800;
+      letter-spacing: .2px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .15);
+      transition: .2s, transform .06s;
+      backdrop-filter: blur(6px);
+    }
+
+    .ghost-btn:hover {
+      border-color: var(--brand2);
+      box-shadow: 0 0 0 3px #00e0ff22
+    }
+
+    .ghost-btn:active {
+      transform: translateY(1px)
+    }
+
+    [data-theme="light"] .ghost-btn {
+      background: #ffffff;
+      color: #24306b;
+      border-color: #c9d3ff;
+      box-shadow: 0 6px 16px rgba(28, 36, 94, .12)
+    }
+
+    .card {
+      background: var(--glass);
+      border-radius: 22px;
+      padding: 22px;
+      width: 100%;
+      max-width: 720px;
+      box-shadow: var(--shadow);
+      position: relative;
+      z-index: 1;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      background: #0d1338;
+      border: 1px solid #2a3164;
+      border-radius: 16px;
+      color: var(--fg);
+      padding: 14px;
+      font-size: 16px;
+      resize: vertical;
+      outline: none;
+      transition: border .2s, box-shadow .2s, background .3s;
+    }
+
+    [data-theme="light"] textarea {
+      background: #fff;
+      color: #0a0f2b;
+      border-color: #c9d3ff;
+    }
+
+    textarea:focus {
+      border-color: var(--brand2);
+      box-shadow: 0 0 0 3px #00e0ff33;
+    }
+
+    .btn {
+      margin-top: 16px;
+      width: 100%;
+      height: 58px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(90deg, var(--brand2), var(--brand3) 35%, var(--brand1));
+      font-weight: 900;
+      font-size: 18px;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 16px 40px #00e0ff33;
+      transition: .2s;
+    }
+
+    .btn:hover {
+      filter: brightness(1.08)
+    }
+
+    .results {
+      margin-top: 22px;
+      text-align: center
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      margin-bottom: 12px
+    }
+
+    .ok {
+      background: #0a2f25;
+      color: #9af0cd
+    }
+
+    .warn {
+      background: #2c240a;
+      color: #ffe2a9
+    }
+
+    .err {
+      background: #2d0b16;
+      color: #ffb3c2
+    }
+
+    .gauge {
+      display: grid;
+      place-items: center;
+      margin: 18px 0;
+      position: relative
+    }
+
+    .gauge svg {
+      width: 210px;
+      height: 210px
+    }
+
+    .num {
+      position: absolute;
+      font-size: 34px;
+      font-weight: 900
+    }
+
+    .explain {
+      color: #cdd6ff;
+      font-size: 16px;
+      line-height: 1.7
+    }
+
+    [data-theme="light"] .explain {
+      color: #333
+    }
+
+    footer {
+      margin-top: 26px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      z-index: 1
+    }
+
+    /* ====================== IO (Mic & Image) ====================== */
+    .io-grid {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap
+    }
+
+    .io-cardX {
+      flex: 1;
+      min-width: 280px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(255, 255, 255, .01));
+      border: 1px solid #20295a;
+      border-radius: 18px;
+      padding: 16px;
+      position: relative
+    }
+
+    .io-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 10px
+    }
+
+    .io-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--brand2), var(--brand1));
+      box-shadow: 0 0 24px #00e0ff55;
+      font-size: 20px
+    }
+
+    .io-title h3 {
+      margin: 0;
+      font-size: 16px
+    }
+
+    .io-hint {
+      font-size: 12px;
+      color: #a8b1e6;
+      margin-top: 4px
+    }
+
+    .mic-visual {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 36px;
+      margin-top: 10px;
+      opacity: .5;
+      transition: .3s
+    }
+
+    .mic-visual .bar {
+      width: 6px;
+      height: 10px;
+      background: linear-gradient(180deg, var(--brand2), var(--brand1));
+      border-radius: 10px;
+      animation: bounce 1.2s infinite ease-in-out
+    }
+
+    .mic-visual .bar:nth-child(2) {
+      animation-delay: .15s
+    }
+
+    .mic-visual .bar:nth-child(3) {
+      animation-delay: .3s
+    }
+
+    .mic-visual .bar:nth-child(4) {
+      animation-delay: .45s
+    }
+
+    .mic-visual .bar:nth-child(5) {
+      animation-delay: .6s
+    }
+
+    .mic-visual .bar:nth-child(6) {
+      animation-delay: .75s
+    }
+
+    @keyframes bounce {
+
+      0%,
+      100% {
+        height: 8px
+      }
+
+      50% {
+        height: 36px
+      }
+    }
+
+    .io-mic.recording .mic-visual {
+      opacity: 1
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #101642;
+      border: 1px solid #2a3164;
+      color: #cdd6ff;
+      white-space: nowrap
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff5d7d;
+      box-shadow: 0 0 10px #ff5d7d77;
+      display: none
+    }
+
+    .io-mic.recording .status-dot {
+      display: inline-block
+    }
+
+    #recTimer {
+      font-variant-numeric: tabular-nums;
+      opacity: .9
+    }
+
+    .io-cardX .btn {
+      width: auto;
+      height: 46px;
+      padding: 0 18px;
+      margin-top: 0
+    }
+
+    .dropzone {
+      position: relative;
+      display: grid;
+      place-items: center;
+      border: 2px dashed #2a3164;
+      border-radius: 16px;
+      height: 140px;
+      background: rgba(15, 20, 50, .5);
+      transition: .25s;
+      cursor: pointer
+    }
+
+    .dropzone:hover,
+    .dropzone.drag {
+      border-color: var(--brand2);
+      box-shadow: 0 0 24px #00e0ff33
+    }
+
+    .dropzone .dz-text {
+      text-align: center;
+      font-size: 14px;
+      color: #cdd6ff
+    }
+
+    #imgPreview {
+      margin-top: 10px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #20295a;
+      display: none
+    }
+
+    #imgPreview img {
+      display: block;
+      width: 100%;
+      height: auto
+    }
+
+    [data-theme="light"] .io-cardX {
+      background: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, .75));
+      border-color: #dfe5ff
+    }
+
+    [data-theme="light"] .io-hint {
+      color: #44508b
+    }
+
+    [data-theme="light"] .dropzone {
+      background: #fff;
+      border-color: #c9d3ff
+    }
+
+    [data-theme="light"] .status {
+      background: #eef2ff;
+      border-color: #c9d3ff;
+      color: #24306b
+    }
+
+    /* ===== Modal (Help) ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      background: rgba(0, 10, 30, .45);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-card {
+      width: min(900px, 92vw);
+      max-height: 85vh;
+      overflow: auto;
+      background: var(--glass);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--fg)
+    }
+
+    .close-btn {
+      border: none;
+      background: #11163f;
+      color: #cdd6ff;
+      border-radius: 12px;
+      height: 38px;
+      padding: 0 12px;
+      cursor: pointer
+    }
+
+    .close-btn:hover {
+      filter: brightness(1.1)
+    }
+
+    .help-grid {
+      display: grid;
+      gap: 14px
+    }
+
+    .help-section {
+      background: linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(255, 255, 255, .01));
+      border: 1px solid #20295a;
+      border-radius: 16px;
+      padding: 14px
+    }
+
+    .help-section h3 {
+      margin: 0 0 6px 0;
+      font-size: 16px;
+      color: var(--fg)
+    }
+
+    .help-section p,
+    .help-section ul {
+      margin: 6px 0;
+      color: #cdd6ff;
+      line-height: 1.9;
+      font-size: 14px
+    }
+
+    .help-section ul {
+      padding-inline-start: 18px
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: #0e1340;
+      border: 1px solid #2a3164;
+      font-weight: 800;
+      font-size: 12px
+    }
+
+    [data-theme="light"] .modal-card {
+      background: #fffffff2;
+    }
+
+    [data-theme="light"] .help-section {
+      background: #ffffff;
+      border-color: #c9d3ff;
+    }
+
+    [data-theme="light"] .help-section p,
+    [data-theme="light"] .help-section ul {
+      color: #24306b;
+    }
+
+    [data-theme="light"] .close-btn {
+      background: #eef2ff;
+      color: #24306b;
+      border: 1px solid #c9d3ff
+    }
+
+    /* ===== Intro (Splash) ===== */
+    #intro {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #06091a, #0a0e24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      z-index: 2000;
+      animation: fadeOut 1s ease forwards;
+      animation-delay: 2.8s;
+      /* يختفي بعد ~3 ثواني */
+    }
+
+    .intro-logo {
+      width: 120px;
+      height: 120px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, #7c5cff, #00e0ff);
+      display: grid;
+      place-items: center;
+      font-size: 64px;
+      font-weight: 900;
+      color: #fff;
+      box-shadow: 0 0 40px #7c5cff88;
+      animation: popIn 2s ease forwards;
+    }
+
+    .intro-title {
+      margin-top: 18px;
+      font-size: 36px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #00e0ff, #7c5cff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      opacity: 0;
+      animation: fadeInUp 1.5s ease forwards;
+      animation-delay: 1s;
+    }
+
+    @keyframes popIn {
+      0% {
+        transform: scale(.5);
+        opacity: 0
+      }
+
+      50% {
+        transform: scale(1.15);
+        opacity: 1
+      }
+
+      100% {
+        transform: scale(1)
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        transform: translateY(20px);
+        opacity: 0
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1
+      }
+    }
+
+    @keyframes fadeOut {
+      to {
+        opacity: 0;
+        visibility: hidden
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ✨ Intro (Splash) -->
+  <div id="intro" aria-hidden="true">
+    <div class="intro-logo">✓</div>
+    <div class="intro-title">تحقّق</div>
+  </div>
+
+  <div class="stars"></div>
+
+  <header>
+    <div class="logo">✓</div>
+    <h1>تحقّق</h1>
+    <div class="subtitle"></div>
+
+    <div class="top-actions">
+      <div class="theme-toggle">
+        <label>
+          <input type="checkbox" id="themeSwitch"> تبديل الثيم
+        </label>
+      </div>
+      <button id="helpBtn" class="ghost-btn">❓ مساعدة</button>
+      <button id="historyBtn" class="ghost-btn">📜 السجل</button>
+
+      <!-- (ما في زر تسجيل خروج بناءً على طلبك) -->
+    </div>
+  </header>
+
+  <!-- ✨ كارت التحقق -->
+  <section class="card">
+    <textarea id="input" placeholder="ألصق الخبر أو الرابط هنا..."></textarea>
+    <button class="btn" id="goBtn">تحقّق الآن</button>
+
+    <div class="results" id="results" style="display:none">
+      <div id="labelPill" class="pill warn">—</div>
+
+      <div class="gauge">
+        <svg viewBox="0 0 220 220">
+          <circle cx="110" cy="110" r="90" stroke="#1b2150" stroke-width="18" fill="none" />
+          <circle id="arc" cx="110" cy="110" r="90" stroke="url(#grad)" stroke-linecap="round" stroke-width="18"
+            fill="none" transform="rotate(-90 110 110)" />
+          <defs>
+            <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="var(--brand2)" />
+              <stop offset="60%" stop-color="var(--brand3)" />
+              <stop offset="100%" stop-color="var(--brand1)" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <div id="ringNum" class="num">0%</div>
+      </div>
+
+      <div id="explain" class="explain">—</div>
+    </div>
+  </section>
+
+  <!-- ====== إدخال الخبر بالصوت أو بالصورة ====== -->
+  <section class="card" style="margin-top:16px">
+    <h2 style="margin:0 0 12px 0;font-size:18px">إدخال الخبر</h2>
+
+    <div class="io-grid">
+      <!-- 🎙️ الميكروفون -->
+      <div class="io-cardX io-mic" id="micCard">
+        <div class="io-title">
+          <div class="io-icon">🎙️</div>
+          <div>
+            <h3>من الميكروفون</h3>
+            <div class="io-hint">سجّل كلامك وسيُضاف النص تلقائيًا إلى حقل الخبر.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <button id="recBtn" class="btn">ابدأ التسجيل</button>
+          <span class="status" id="recStatus">
+            <span class="status-dot"></span>
+            <span id="recLabel">جاهز</span>
+            <span id="recTimer">00:00</span>
+          </span>
+        </div>
+
+        <div class="mic-visual" aria-hidden="true">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </div>
+      </div>
+
+      <!-- 🖼️ الصورة -->
+      <div class="io-cardX io-img">
+        <div class="io-title">
+          <div class="io-icon">🖼️</div>
+          <div>
+            <h3>من صورة</h3>
+            <div class="io-hint">اسحب وأفلت لقطة الشاشة/صورة الجريدة أو اضغط للاختيار.</div>
+          </div>
+        </div>
+
+        <label class="dropzone" id="dropzone" for="imageInput">
+          <div class="dz-text">اسحب الصورة هنا<br><small>أو اضغط للاختيار</small></div>
+          <input id="imageInput" type="file" accept="image/*" hidden />
+        </label>
+
+        <div id="imgPreview"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>© تحقّق — أداة مساعدة للتدقيق في الأخبار</footer>
+
+  <!-- 🔔 نافذة المساعدة -->
+  <div id="helpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="helpTitle" class="modal-title">عن تحقّق — كيف نساعدك؟</h2>
+        <button class="close-btn" id="helpClose">إغلاق ✕</button>
+      </div>
+      <div class="help-grid">
+        <div class="help-section">
+          <h3>ما هو تحقّق؟</h3>
+          <p>تحقّق هو أداة ذكية تساعدك على فحص الأخبار بسرعة. يمكنك لصق نص الخبر أو رابطه، أو رفع لقطة شاشة، أو التسجيل
+            بصوتك — وسنعطيك تصنيفًا مبدئيًا (✔️ صحيح / ⚠️ مشكوك فيه / ❌ كاذب) مع مستوى ثقة وتفسير مختصر.</p>
+        </div>
+
+        <div class="help-section">
+          <h3>طريقة الاستخدام</h3>
+          <ul>
+            <li><b>نص/رابط:</b> ألصقه في الحقل ثم اضغط <b>تحقّق الآن</b>.</li>
+            <li><b>من صورة:</b> اسحب الصورة إلى المربع أو اخترها؛ سنحوّلها إلى نص تلقائيًا.</li>
+            <li><b>من الميكروفون:</b> اضغط <b>ابدأ التسجيل</b> وتحدث؛ سنحوّل كلامك إلى نص.</li>
+          </ul>
+        </div>
+
+        <div class="help-section">
+          <h3>كيف يعمل؟</h3>
+          <ul>
+            <li><b>OCR:</b> نستخدم Google Cloud Vision لاستخراج النصوص من الصور.</li>
+            <li><b>Speech-to-Text:</b> نستخدم Google Cloud Speech لتحويل الصوت إلى نص.</li>
+            <li><b>التصنيف:</b> نحلّل المحتوى عبر نموذج Gemini لإعطاء تصنيف وثقة وتفسير مختصر.</li>
+          </ul>
+          <p style="font-size:12px;color:#9db1ff">ملاحظة: النتائج آلية ومبدئية، وليست حكمًا نهائيًا.</p>
+        </div>
+
+        <div class="help-section">
+          <h3>سياسة الاستخدام والخصوصية</h3>
+          <ul>
+            <li>البيانات المرفوعة تُستخدم فقط لغرض التحقق اللحظي.</li>
+            <li>يرجى عدم رفع معلومات شخصية حساسة أو بيانات سرّية.</li>
+            <li>قد تخضع بعض الميزات لقيود المزودين (Google Cloud / Gemini).</li>
+          </ul>
+        </div>
+
+        <div class="help-section">
+          <h3>اختصارات</h3>
+          <p>إغلاق النافذة: <span class="kbd">Esc</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- سكربت التحقق + الثيم + المساعدة + الانترو -->
+  <script type="module">
+    import { auth } from "./firebase.js";
+
+    const goBtn = document.getElementById('goBtn');
+    const input = document.getElementById('input');
+    const results = document.getElementById('results');
+    const labelPill = document.getElementById('labelPill');
+    const ringNum = document.getElementById('ringNum');
+    const explain = document.getElementById('explain');
+    const arc = document.getElementById('arc');
+    const themeSwitch = document.getElementById('themeSwitch');
+    const helpBtn = document.getElementById('helpBtn');
+    const helpModal = document.getElementById('helpModal');
+    const helpClose = document.getElementById('helpClose');
+    const intro = document.getElementById('intro');
+
+    /* تبديل الثيم مع localStorage */
+    const THEME_KEY = "tahaqqaq:theme";
+    const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
+    if (savedTheme === "light") {
+      document.body.setAttribute("data-theme", "light");
+      themeSwitch.checked = true;
+    }
+    themeSwitch.addEventListener("change", () => {
+      if (themeSwitch.checked) {
+        document.body.setAttribute("data-theme", "light");
+        localStorage.setItem(THEME_KEY, "light");
+      } else {
+        document.body.removeAttribute("data-theme");
+        localStorage.setItem(THEME_KEY, "dark");
+      }
+    });
+
+    // Help modal
+    function openHelp() { helpModal.style.display = 'flex'; helpClose.focus(); }
+    function closeHelp() { helpModal.style.display = 'none'; }
+    helpBtn.addEventListener('click', openHelp);
+    helpClose.addEventListener('click', closeHelp);
+    helpModal.addEventListener('click', (e) => { if (e.target === helpModal) closeHelp(); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeHelp(); });
+
+    // Intro: إخفاء تلقائي + تخطي فوري بالضغط
+    const hideIntro = () => { if (intro) intro.style.display = "none"; };
+    setTimeout(hideIntro, 3000);
+    intro?.addEventListener('click', hideIntro);
+    window.addEventListener('keydown', hideIntro, { once: true });
+
+    goBtn.addEventListener('click', check);
+
+    async function check() {
+      const text = (input.value || '').trim();
+      if (!text) { alert('⚠️ أدخل نصًا أو رابط خبر أولًا'); return; }
+
+      goBtn.disabled = true; goBtn.textContent = 'جارٍ التحقق…';
+      results.style.display = 'block';
+      labelPill.textContent = '...'; labelPill.className = 'pill warn';
+      setGauge(0); explain.textContent = 'جارٍ التحليل…';
+
+      try {
+        const user = auth.currentUser;
+        if (!user) {
+          alert("⚠️ يرجى تسجيل الدخول أولاً");
+          window.location.href = "login.html";
+          return;
+        }
+
+        const r = await fetch('/api/classify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, userId: user.uid }) // ✅ نرسل uid
+        });
+
+        if (!r.ok) throw new Error('خطأ بالخادم');
+
+        const data = await r.json();
+        const pct = Math.round(+data.confidence_pct || 0);
+        const label = data.label || 'مشكوك فيه';
+
+        if (label.includes('صحيح')) { labelPill.textContent = '✔️ صحيح'; labelPill.className = 'pill ok'; }
+        else if (label.includes('كاذب')) { labelPill.textContent = '❌ كاذب'; labelPill.className = 'pill err'; }
+        else { labelPill.textContent = '⚠️ مشكوك فيه'; labelPill.className = 'pill warn'; }
+
+        setGauge(pct);
+        explain.textContent = data.explanation || '—';
+      } catch (err) {
+        labelPill.textContent = '❌ خطأ'; labelPill.className = 'pill err';
+        setGauge(0);
+        explain.textContent = 'تعذّر الاتصال بالسيرفر. تأكد أن الخادم يعمل.';
+      } finally {
+        goBtn.disabled = false; goBtn.textContent = 'تحقّق الآن';
+      }
+    }
+
+    function setGauge(pct) {
+      const r = 90, C = 2 * Math.PI * r;
+      const dash = C * (pct / 100);
+      arc.setAttribute('stroke-dasharray', `${dash} ${C - dash}`);
+      ringNum.textContent = Math.round(pct) + '%';
+    }
+  </script>
+
+  <!-- ===== سكربت الميكروفون + OCR ===== -->
+  <script>
+    (function () {
+      const newsTextarea =
+        document.getElementById("input") ||
+        document.querySelector("#newsText") ||
+        document.querySelector("#text") ||
+        document.querySelector("[name=text]") ||
+        document.querySelector("textarea");
+
+      const baseUrl = ""; // لو عندك API بـ نفس الدومين خليه فاضي
+
+      // ===== التسجيل من الميكروفون =====
+      const recBtn = document.getElementById("recBtn");
+      const recLabel = document.getElementById("recLabel");
+      const recTimer = document.getElementById("recTimer");
+      const micCard = document.getElementById("micCard");
+
+      let mediaRecorder, chunks = [], recording = false, t0 = 0, timerRef = null;
+
+      const fmt = (ms) => { const s = Math.floor(ms / 1000), m = Math.floor(s / 60), r = s % 60; return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`; };
+      const startTimer = () => { t0 = Date.now(); recTimer.textContent = "00:00"; timerRef = setInterval(() => { recTimer.textContent = fmt(Date.now() - t0); }, 200) };
+      const stopTimer = () => { if (timerRef) { clearInterval(timerRef); timerRef = null; } };
+
+      async function startRec() {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const mime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" :
+            (MediaRecorder.isTypeSupported("audio/ogg") ? "audio/ogg" : "");
+          mediaRecorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+          chunks = [];
+
+          mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+          mediaRecorder.onstop = async () => {
+            try {
+              const blob = new Blob(chunks, { type: mediaRecorder.mimeType || "audio/webm" });
+              const form = new FormData(); form.append("audio", blob, "recording.webm");
+
+              recLabel.textContent = "جاري التعرف على الكلام...";
+              const resp = await fetch(baseUrl + "/api/stt", { method: "POST", body: form });
+              const data = await resp.json();
+
+              if (data && data.text) {
+                if (newsTextarea) newsTextarea.value = (newsTextarea.value ? newsTextarea.value + "\n" : "") + data.text;
+                recLabel.textContent = "تم تحويل الصوت إلى نص ✅";
+              } else { recLabel.textContent = "لم يتم التعرف على نص."; }
+            } catch (err) { console.error(err); recLabel.textContent = "خطأ في رفع الصوت أو التعرف عليه."; }
+            finally { stopTimer(); micCard.classList.remove("recording"); }
+          };
+
+          mediaRecorder.start(); recording = true;
+          recBtn.textContent = "أوقف التسجيل"; recLabel.textContent = "قيد التسجيل... تحدث الآن";
+          micCard.classList.add("recording"); startTimer();
+        } catch (err) { console.error(err); alert("المتصفح رفض الوصول للمايكروفون أو غير مدعوم."); }
+      }
+      const stopRec = () => { if (mediaRecorder && recording) { mediaRecorder.stop(); recording = false; recBtn.textContent = "ابدأ التسجيل"; } };
+      if (recBtn) recBtn.addEventListener("click", () => recording ? stopRec() : startRec());
+
+      // ===== OCR من صورة =====
+      const imageInput = document.getElementById("imageInput");
+      const dropzone = document.getElementById("dropzone");
+      const imgPreview = document.getElementById("imgPreview");
+
+      function showPreview(file) {
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        imgPreview.innerHTML = `<img alt="معاينة الصورة" src="${url}">`;
+        imgPreview.style.display = "block";
+      }
+
+      async function uploadImage(file) {
+        try {
+          const form = new FormData(); form.append("image", file);
+          const resp = await fetch(baseUrl + "/api/ocr", { method: "POST", body: form });
+          const data = await resp.json();
+          if (data && data.text) {
+            if (newsTextarea) newsTextarea.value = (newsTextarea.value ? newsTextarea.value + "\n" : "") + data.text;
+          } else {
+            alert(data.message || "لم يتم استخراج نص من الصورة.");
+          }
+        } catch (err) { console.error(err); alert("حدث خطأ أثناء قراءة الصورة."); }
+      }
+
+      if (dropzone) {
+        ["dragover", "dragenter"].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add("drag"); }));
+        ["dragleave", "drop"].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove("drag"); }));
+        dropzone.addEventListener("drop", e => { const file = e.dataTransfer?.files?.[0]; if (file) { showPreview(file); uploadImage(file); } });
+      }
+      if (imageInput) {
+        imageInput.addEventListener("change", async () => {
+          const file = imageInput.files?.[0]; if (!file) return;
+          showPreview(file); await uploadImage(file); imageInput.value = "";
+        });
+      }
+    })();
+  </script>
+
+  <script>
+    const historyBtn = document.getElementById("historyBtn");
+    if (historyBtn) {
+      historyBtn.addEventListener("click", () => {
+        window.location.href = "/history"; // يفتح عبر السيرفر
+
+      });
+    }
+  </script>
+
+
+  <!-- ✅ حماية الصفحة (Firebase Auth) — بدون زر خروج -->
+  <script type="module">
+    import { auth } from "./firebase.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.href = "/login"; // يفتح عبر السيرفر
+      } else {
+        console.log("✅ مسجل دخول:", user.email);
+      }
+    });
+  </script>
+
+
+</body>
+
+</html>
